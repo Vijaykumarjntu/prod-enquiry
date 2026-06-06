@@ -19,24 +19,28 @@ function EnquiryForm({ productId, productName, onSuccess, onCancel }) {
   const validateForm = () => {
     const newErrors = {};
 
+    // Name validation
     if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
     }
 
+    // Email validation - simple check
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!formData.email.includes('@') || !formData.email.includes('.')) {
       newErrors.email = 'Please enter a valid email address';
     }
 
-    if (formData.phone && !/^[\+]?[1-9][\d]{0,15}$/.test(formData.phone.replace(/[\s\-\(\)]/g, ''))) {
+    // Phone validation - just check if provided and has some numbers
+    if (formData.phone && formData.phone.trim().length < 5) {
       newErrors.phone = 'Please enter a valid phone number';
     }
 
+    // Message validation
     if (!formData.message.trim()) {
       newErrors.message = 'Message is required';
-    } else if (formData.message.trim().length < 10) {
-      newErrors.message = 'Message should be at least 10 characters long';
+    } else if (formData.message.trim().length < 5) {
+      newErrors.message = 'Message should be at least 5 characters';
     }
 
     return newErrors;
@@ -81,7 +85,7 @@ function EnquiryForm({ productId, productName, onSuccess, onCancel }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to submit enquiry');
+        throw new Error(data.error || data.message || 'Failed to submit enquiry');
       }
 
       setSubmitStatus('success');
@@ -95,7 +99,7 @@ function EnquiryForm({ productId, productName, onSuccess, onCancel }) {
           phone: '',
           message: ''
         });
-        onSuccess();
+        if (onSuccess) onSuccess();
       }, 2000);
 
     } catch (error) {
@@ -130,9 +134,7 @@ function EnquiryForm({ productId, productName, onSuccess, onCancel }) {
               value={formData.name}
               onChange={handleChange}
               className={errors.name ? 'error' : ''}
-              aria-required="true"
-              aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? 'name-error' : undefined}
+              placeholder="Enter your full name"
             />
           </div>
 
@@ -148,9 +150,7 @@ function EnquiryForm({ productId, productName, onSuccess, onCancel }) {
               value={formData.email}
               onChange={handleChange}
               className={errors.email ? 'error' : ''}
-              aria-required="true"
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? 'email-error' : undefined}
+              placeholder="your@email.com"
             />
           </div>
 
@@ -166,8 +166,6 @@ function EnquiryForm({ productId, productName, onSuccess, onCancel }) {
               value={formData.phone}
               onChange={handleChange}
               className={errors.phone ? 'error' : ''}
-              aria-invalid={!!errors.phone}
-              aria-describedby={errors.phone ? 'phone-error' : undefined}
               placeholder="Optional"
             />
           </div>
@@ -184,9 +182,6 @@ function EnquiryForm({ productId, productName, onSuccess, onCancel }) {
               onChange={handleChange}
               rows="4"
               className={errors.message ? 'error' : ''}
-              aria-required="true"
-              aria-invalid={!!errors.message}
-              aria-describedby={errors.message ? 'message-error' : undefined}
               placeholder="Please provide details about your enquiry..."
             />
           </div>
